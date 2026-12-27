@@ -1,0 +1,76 @@
+/// 12 tiendas de Distribuidora Quetzal con jerarquía región -> departamento -> tienda.
+table dim_tienda
+	lineageTag: cfe68611-8a77-52e2-97b2-e76d62587450
+
+	column tienda_sk
+		dataType: int64
+		isHidden
+		lineageTag: 3736ca4c-8b20-5da5-8fa5-7b5879e5c9b0
+		summarizeBy: none
+		sourceColumn: tienda_sk
+
+	column codigo_tienda
+		dataType: string
+		lineageTag: 3efd1068-cfc3-5d99-9092-732d1554ad1d
+		summarizeBy: none
+		sourceColumn: codigo_tienda
+
+	column nombre_tienda
+		dataType: string
+		lineageTag: 09232d75-2baf-5e3c-a683-3d8601696301
+		summarizeBy: none
+		sourceColumn: nombre_tienda
+
+	column municipio
+		dataType: string
+		lineageTag: 3cabc1af-a6ae-5f3a-90c1-f2e9930bd485
+		summarizeBy: none
+		sourceColumn: municipio
+
+	column departamento
+		dataType: string
+		lineageTag: 0b4d43c0-5635-580b-b657-17bf1b3ed3c4
+		summarizeBy: none
+		sourceColumn: departamento
+
+	column region
+		dataType: string
+		lineageTag: 0205e5b3-b8d0-5d66-b32f-91f97f4d1073
+		summarizeBy: none
+		sourceColumn: region
+
+	column fecha_apertura
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 61ee4793-6cce-5bec-b337-ddc7e7108fec
+		summarizeBy: none
+		sourceColumn: fecha_apertura
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	hierarchy 'Jerarquía Tienda'
+		lineageTag: 491d4186-2370-5a3c-8fec-84ccc4470039
+
+		level Región
+			lineageTag: ec0503c9-95f0-5688-ba8a-8cce8154da95
+			column: region
+
+		level Departamento
+			lineageTag: 8974ce3b-e819-517c-b2a6-ac5b3ae682f6
+			column: departamento
+
+		level Tienda
+			lineageTag: 5f2e00db-4b7a-5ed5-bb9b-215b843a5bb8
+			column: nombre_tienda
+
+	partition dim_tienda = m
+		mode: import
+		source =
+				let
+				    Origen = Databricks.Catalogs(Servidor, RutaWarehouse, [Catalog = null, Database = null, EnableAutomaticProxyDiscovery = null]),
+				    Catalogo = Origen{[Name = "workspace", Kind = "Database"]}[Data],
+				    Esquema = Catalogo{[Name = "practica2", Kind = "Schema"]}[Data],
+				    Tabla = Esquema{[Name = "dim_tienda", Kind = "Table"]}[Data]
+				in
+				    Tabla
+

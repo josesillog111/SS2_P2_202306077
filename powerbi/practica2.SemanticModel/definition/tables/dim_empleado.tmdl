@@ -1,0 +1,56 @@
+/// Empleados por tienda.
+table dim_empleado
+	lineageTag: 5da850f4-db78-5e52-85e7-ca6f6c767d39
+
+	column empleado_sk
+		dataType: int64
+		isHidden
+		lineageTag: b70f7759-7874-591a-9e53-a1934be53560
+		summarizeBy: none
+		sourceColumn: empleado_sk
+
+	column codigo_empleado
+		dataType: string
+		lineageTag: d31dde5f-966c-55eb-9b66-a53228c7a6ea
+		summarizeBy: none
+		sourceColumn: codigo_empleado
+
+	column nombre_empleado
+		dataType: string
+		lineageTag: 1be6125c-16a9-5a43-a816-070463922b3c
+		summarizeBy: none
+		sourceColumn: nombre_empleado
+
+	column puesto
+		dataType: string
+		lineageTag: 0dc47806-7868-537d-8cd9-432beb40a27a
+		summarizeBy: none
+		sourceColumn: puesto
+
+	column tienda_sk
+		dataType: int64
+		isHidden
+		lineageTag: 3736ca4c-8b20-5da5-8fa5-7b5879e5c9b0
+		summarizeBy: none
+		sourceColumn: tienda_sk
+
+	column fecha_ingreso
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 688924b0-6625-5377-8f35-308155222104
+		summarizeBy: none
+		sourceColumn: fecha_ingreso
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition dim_empleado = m
+		mode: import
+		source =
+				let
+				    Origen = Databricks.Catalogs(Servidor, RutaWarehouse, [Catalog = null, Database = null, EnableAutomaticProxyDiscovery = null]),
+				    Catalogo = Origen{[Name = "workspace", Kind = "Database"]}[Data],
+				    Esquema = Catalogo{[Name = "practica2", Kind = "Schema"]}[Data],
+				    Tabla = Esquema{[Name = "dim_empleado", Kind = "Table"]}[Data]
+				in
+				    Tabla
+

@@ -1,0 +1,73 @@
+/// SCD Tipo 2 de clientes (segmento al momento de la compra).
+table dim_cliente
+	lineageTag: ddd17690-2430-5941-9f40-6086faab9eb7
+
+	column cliente_sk
+		dataType: int64
+		isHidden
+		lineageTag: c720ce39-bbb5-5c40-ad57-aa3e3d7e6df4
+		summarizeBy: none
+		sourceColumn: cliente_sk
+
+	column cliente_id
+		dataType: string
+		lineageTag: 3c4af56e-58db-5e5a-bacb-1d5dfeeeea6c
+		summarizeBy: none
+		sourceColumn: cliente_id
+
+	column nombre_cliente
+		dataType: string
+		lineageTag: e278ae79-dfb0-534a-b4ec-65b160aa5e00
+		summarizeBy: none
+		sourceColumn: nombre_cliente
+
+	column municipio
+		dataType: string
+		lineageTag: 3cabc1af-a6ae-5f3a-90c1-f2e9930bd485
+		summarizeBy: none
+		sourceColumn: municipio
+
+	column segmento
+		dataType: string
+		lineageTag: 9be88e49-99f2-578c-9050-f90c5e4bc75a
+		summarizeBy: none
+		sourceColumn: segmento
+
+	column fecha_inicio
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: 9ae8001d-6c3d-5e76-b79c-646563af1dd8
+		summarizeBy: none
+		sourceColumn: fecha_inicio
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column fecha_fin
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: 99ad4b45-a5ff-54e2-914b-58ae44a1a75e
+		summarizeBy: none
+		sourceColumn: fecha_fin
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column es_actual
+		dataType: boolean
+		isHidden
+		lineageTag: da4f5972-69ec-50d8-a69a-8d267297c3d5
+		summarizeBy: none
+		sourceColumn: es_actual
+
+	partition dim_cliente = m
+		mode: import
+		source =
+				let
+				    Origen = Databricks.Catalogs(Servidor, RutaWarehouse, [Catalog = null, Database = null, EnableAutomaticProxyDiscovery = null]),
+				    Catalogo = Origen{[Name = "workspace", Kind = "Database"]}[Data],
+				    Esquema = Catalogo{[Name = "practica2", Kind = "Schema"]}[Data],
+				    Tabla = Esquema{[Name = "dim_cliente", Kind = "Table"]}[Data]
+				in
+				    Tabla
+

@@ -107,13 +107,11 @@ RETURN
 
 ```dax
 Fecha Corte Ventas =
-CALCULATE(
-    MAX(dim_fecha[fecha]),
-    REMOVEFILTERS(dim_fecha),
-    fact_ventas[venta_sk] > 0
-)
+VAR _max_sk = CALCULATE(MAX(fact_ventas[fecha_sk]), REMOVEFILTERS())
+RETURN
+    LOOKUPVALUE(dim_fecha[fecha], dim_fecha[fecha_sk], _max_sk)
 ```
-*Descripción:* Última fecha con transacciones reales registradas (`2026-11-30`), utilizada para evitar comparar diciembre sin ventas contra periodos completos.
+*Descripción:* Última fecha con transacciones reales registradas en `fact_ventas` (`2026-11-30`), obtenida sin relaciones bidireccionales para evitar comparar diciembre sin ventas contra periodos completos.
 
 ```dax
 Ventas MTD =
@@ -243,11 +241,11 @@ RETURN
         BLANK(),
         CALCULATE(
             SUM(fact_presupuesto[presupuesto_venta]),
-            dim_fecha[fecha] <= _corte
+            KEEPFILTERS(dim_fecha[fecha] <= _corte)
         )
     )
 ```
-*Descripción:* Presupuesto de venta acotado a los meses que ya tienen ventas reales (ene–nov en 2026) para comparaciones justas de cumplimiento.
+*Descripción:* Presupuesto de venta acotado con `KEEPFILTERS` a los meses que ya tienen ventas reales (ene–nov en 2026 = `Q 5,741,375.00`) para comparaciones justas de cumplimiento.
 
 ```dax
 Presupuesto YTD =
@@ -259,7 +257,7 @@ RETURN
         BLANK(),
         CALCULATE(
             TOTALYTD(SUM(fact_presupuesto[presupuesto_venta]), dim_fecha[fecha]),
-            dim_fecha[fecha] <= _corte
+            KEEPFILTERS(dim_fecha[fecha] <= _corte)
         )
     )
 ```
@@ -289,7 +287,7 @@ RETURN
         BLANK(),
         CALCULATE(
             SUM(fact_presupuesto[presupuesto_margen]),
-            dim_fecha[fecha] <= _corte
+            KEEPFILTERS(dim_fecha[fecha] <= _corte)
         )
     )
 ```
@@ -309,48 +307,85 @@ RETURN
 
 ```dax
 Cumplimiento Últimos 3 Meses =
-VAR _ventas_3m =
+VAR _v3 =
     CALCULATE(
         [Ventas Netas],
+        REMOVEFILTERS(dim_fecha),
         dim_fecha[anio] = 2026,
         dim_fecha[mes] IN { 9, 10, 11 }
     )
-VAR _pres_3m =
+VAR _p3 =
     CALCULATE(
         SUM(fact_presupuesto[presupuesto_venta]),
+        REMOVEFILTERS(dim_fecha),
         dim_fecha[anio] = 2026,
         dim_fecha[mes] IN { 9, 10, 11 }
     )
 RETURN
-    DIVIDE(_ventas_3m, _pres_3m)
+    DIVIDE(_v3, _p3)
 ```
-*Descripción:* Factor de cumplimiento observado entre septiembre y noviembre de 2026 dentro del contexto de filtro visible.
+*Descripción:* Factor de cumplimiento observado entre septiembre y noviembre de 2026 (`98.06 %`) dentro del contexto de tienda y categoría visible.
 
 ```dax
 Proyección Diciembre 2026 =
-VAR _pres_dic =
+VAR _en_mes =
+    ISFILTERED(dim_fecha[mes])
+        || ISFILTERED(dim_fecha[nombre_mes])
+        || ISFILTERED(dim_fecha[anio_mes])
+VAR _mostrar =
+    NOT _en_mes
+        || (SELECTEDVALUE(dim_fecha[mes]) = 12
+            && SELECTEDVALUE(dim_fecha[anio], 2026) = 2026)
+VAR _pdic =
     CALCULATE(
         SUM(fact_presupuesto[presupuesto_venta]),
+        REMOVEFILTERS(dim_fecha),
         dim_fecha[anio] = 2026,
         dim_fecha[mes] = 12
     )
 RETURN
-    _pres_dic * [Cumplimiento Últimos 3 Meses]
+    IF(_mostrar, _pdic * [Cumplimiento Últimos 3 Meses], BLANK())
 ```
-*Descripción:* Proyección de ventas de diciembre 2026 ajustando el presupuesto de diciembre por el cumplimiento de septiembre a noviembre.
+*Descripción:* Proyección de ventas de diciembre 2026 (`Q 692,756.41`) ajustando el presupuesto de diciembre por el cumplimiento de septiembre a noviembre; en gráficos mensuales aparece únicamente en la barra de diciembre.
 
 ```dax
 Proyección Cierre 2026 =
-VAR _ventas_ytd_2026 =
+VAR _v_ytd =
     CALCULATE(
         [Ventas Netas],
+        REMOVEFILTERS(dim_fecha),
         dim_fecha[anio] = 2026,
         dim_fecha[mes] <= 11
     )
+VAR _p_dic =
+    CALCULATE(
+        [Proyección Diciembre 2026],
+        REMOVEFILTERS(dim_fecha)
+    )
 RETURN
-    _ventas_ytd_2026 + [Proyección Diciembre 2026]
+    _v_ytd + _p_dic
 ```
-*Descripción:* Proyección anual de cierre 2026: ventas reales ene–nov más proyección ajustada de diciembre.
+*Descripción:* Proyección anual de cierre 2026 (`Q 6,405,226.98`): ventas reales ene–nov más proyección ajustada de diciembre.
+
+```dax
+Presupuesto Anual 2026 =
+CALCULATE(
+    [Presupuesto],
+    REMOVEFILTERS(dim_fecha),
+    dim_fecha[anio] = 2026
+)
+```
+*Descripción:* Presupuesto anual completo de 2026 (ene–dic = `Q 6,447,825.00`) respetando filtros de tienda y categoría.
+
+```dax
+Ventas 2025 =
+CALCULATE(
+    [Ventas Netas],
+    REMOVEFILTERS(dim_fecha),
+    dim_fecha[anio] = 2025
+)
+```
+*Descripción:* Ventas netas anuales cerradas de 2025 (`Q 5,707,424.47`) para comparación contra el cierre proyectado 2026.
 
 ---
 
@@ -358,9 +393,20 @@ RETURN
 
 ```dax
 Ventas por Segmento al Comprar =
-[Ventas Netas]
+IF(
+    ISFILTERED(dim_cliente_actual[segmento_actual])
+        && NOT ISFILTERED(dim_cliente[segmento]),
+    CALCULATE(
+        [Ventas Netas],
+        TREATAS(
+            VALUES(dim_cliente_actual[segmento_actual]),
+            dim_cliente[segmento]
+        )
+    ),
+    [Ventas Netas]
+)
 ```
-*Descripción:* Ventas netas agrupadas por `dim_cliente[segmento]` usando la relación activa con `cliente_sk` (versión SCD Tipo 2 vigente al momento de la compra).
+*Descripción:* Ventas netas según la versión SCD Tipo 2 vigente al momento de la compra (`dim_cliente[segmento]`), compatible también con comparativos directos sobre el eje `dim_cliente_actual[segmento_actual]`.
 
 ```dax
 Ventas por Segmento Actual =
@@ -408,20 +454,55 @@ RETURN
 
 ```dax
 Empleados Capacitados Trimestre % =
-VAR _capacitados = DISTINCTCOUNT(capacitacion[empleado_sk])
+VAR _corte = [Fecha Corte Ventas]
+VAR _ult_trim =
+    CALCULATE(
+        MAX(dim_fecha[trimestre]),
+        dim_fecha[fecha] <= _corte
+    )
 RETURN
-    DIVIDE(_capacitados, [Empleados Elegibles Trimestre])
+    IF(
+        HASONEVALUE(dim_fecha[trimestre]),
+        DIVIDE(
+            DISTINCTCOUNT(capacitacion[empleado_sk]),
+            [Empleados Elegibles Trimestre]
+        ),
+        CALCULATE(
+            DIVIDE(
+                DISTINCTCOUNT(capacitacion[empleado_sk]),
+                [Empleados Elegibles Trimestre]
+            ),
+            dim_fecha[trimestre] = _ult_trim
+        )
+    )
 ```
-*Descripción:* Porcentaje de empleados elegibles que recibieron al menos un curso durante el trimestre filtrado.
+*Descripción:* Porcentaje de empleados elegibles capacitados en el trimestre filtrado (o en el último trimestre activo con datos cuando se consulta a nivel anual).
 
 ```dax
 Horas Capacitación por Empleado =
-DIVIDE(
-    SUM(capacitacion[horas]),
-    [Empleados Elegibles Trimestre]
-)
+VAR _corte = [Fecha Corte Ventas]
+VAR _ult_trim =
+    CALCULATE(
+        MAX(dim_fecha[trimestre]),
+        dim_fecha[fecha] <= _corte
+    )
+RETURN
+    IF(
+        HASONEVALUE(dim_fecha[trimestre]),
+        DIVIDE(
+            SUM(capacitacion[horas]),
+            [Empleados Elegibles Trimestre]
+        ),
+        CALCULATE(
+            DIVIDE(
+                SUM(capacitacion[horas]),
+                [Empleados Elegibles Trimestre]
+            ),
+            dim_fecha[trimestre] = _ult_trim
+        )
+    )
 ```
-*Descripción:* Promedio de horas de capacitación recibidas por empleado elegible en el trimestre.
+*Descripción:* Promedio de horas de capacitación recibidas por empleado elegible en el trimestre filtrado (o en el último trimestre activo a nivel anual).
 
 ---
 
@@ -438,22 +519,105 @@ VAR _sentido = LOOKUPVALUE(metas_bsc[sentido], metas_bsc[indicador_id], 3)
 RETURN
     SWITCH(
         TRUE(),
-        ISBLANK(_val), "⚪ Sin base",
-        _sentido = "mayor" && _val >= _meta, "🟢 Verde",
-        _sentido = "mayor" && _val >= _umbral, "🟡 Amarillo",
-        _sentido = "menor" && _val <= _meta, "🟢 Verde",
-        _sentido = "menor" && _val <= _umbral, "🟡 Amarillo",
-        "🔴 Rojo"
+        ISBLANK(_val), "⚪ — Sin base",
+        _sentido = "mayor" && _val >= _meta, "🟢 ▲ Verde",
+        _sentido = "mayor" && _val >= _umbral, "🟡 ◆ Amarillo",
+        _sentido = "menor" && _val <= _meta, "🟢 ▲ Verde",
+        _sentido = "menor" && _val <= _umbral, "🟡 ◆ Amarillo",
+        "🔴 ▼ Rojo"
     )
 ```
-*Descripción:* Evalúa dinámicamente el estado (con ícono y texto) del indicador 3 contra `metas_bsc`. Se replica el mismo patrón cambiando `indicador_id` (1 al 10) y la medida evaluada (`Estado BSC YoY`, `Estado BSC Margen`, `Estado BSC Ticket Promedio`, `Estado BSC Clientes Identificados`, `Estado BSC Clientes Premium`, `Estado BSC Devoluciones`, `Estado BSC Descuento`, `Estado BSC Empleados Capacitados`, `Estado BSC Horas Capacitación`).
+*Descripción:* Evalúa dinámicamente el estado (con ícono de color, forma geométrica diferenciada y texto) del indicador 3 contra `metas_bsc`. Se replica el mismo patrón cambiando `indicador_id` (1 al 10) y la medida evaluada (`Estado BSC YoY`, `Estado BSC Margen`, `Estado BSC Ticket Promedio`, `Estado BSC Clientes Identificados`, `Estado BSC Clientes Premium`, `Estado BSC Devoluciones`, `Estado BSC Descuento`, `Estado BSC Empleados Capacitados`, `Estado BSC Horas Capacitación`).
+
+```dax
+Valor Numérico BSC =
+SWITCH(
+    SELECTEDVALUE(metas_bsc[indicador_id]),
+    1, [Variación % vs Año Anterior],
+    2, [Margen %],
+    3, [Cumplimiento Presupuesto %],
+    4, [Ticket Promedio],
+    5, [Ventas a Clientes Identificados %],
+    6, [Ventas a Clientes Premium %],
+    7, [Tasa de Devoluciones],
+    8, [Descuento sobre Venta Bruta],
+    9, [Empleados Capacitados Trimestre %],
+    10, [Horas Capacitación por Empleado]
+)
+```
+*Descripción:* Valor numérico dinámico de cada fila de `metas_bsc` para graficar el sparkline trimestral en el Balanced Scorecard.
+
+```dax
+Valor Real BSC =
+VAR _id = SELECTEDVALUE(metas_bsc[indicador_id])
+VAR _val = [Valor Numérico BSC]
+RETURN
+    IF(
+        ISBLANK(_id) || ISBLANK(_val),
+        BLANK(),
+        SWITCH(
+            TRUE(),
+            _id = 4, FORMAT(_val, """Q ""#,0.00", "es-GT"),
+            _id = 10, FORMAT(_val, "0.00", "es-GT") & " h",
+            FORMAT(_val, "0.00%", "es-GT")
+        )
+    )
+```
+*Descripción:* Valor real formateado dinámicamente según la unidad del indicador en `metas_bsc` (`%`, `Q` u `horas`).
+
+```dax
+Meta BSC =
+VAR _id = SELECTEDVALUE(metas_bsc[indicador_id])
+VAR _meta = SELECTEDVALUE(metas_bsc[meta])
+VAR _sentido = SELECTEDVALUE(metas_bsc[sentido])
+VAR _pref = IF(_sentido = "menor", "≤ ", "≥ ")
+RETURN
+    IF(
+        ISBLANK(_id) || ISBLANK(_meta),
+        BLANK(),
+        _pref & SWITCH(
+            TRUE(),
+            _id = 4, FORMAT(_meta, """Q ""#,0.00", "es-GT"),
+            _id = 10, FORMAT(_meta, "0.00", "es-GT") & " h",
+            FORMAT(_meta, "0.00%", "es-GT")
+        )
+    )
+```
+*Descripción:* Meta oficial leída dinámicamente desde `metas_bsc[meta]` y `metas_bsc[sentido]` sin arrastrar columnas numéricas crudas ni fijar valores.
+
+```dax
+Estado BSC =
+SWITCH(
+    SELECTEDVALUE(metas_bsc[indicador_id]),
+    1, [Estado BSC YoY],
+    2, [Estado BSC Margen],
+    3, [Estado BSC Cumplimiento],
+    4, [Estado BSC Ticket Promedio],
+    5, [Estado BSC Clientes Identificados],
+    6, [Estado BSC Clientes Premium],
+    7, [Estado BSC Devoluciones],
+    8, [Estado BSC Descuento],
+    9, [Estado BSC Empleados Capacitados],
+    10, [Estado BSC Horas Capacitación]
+)
+```
+*Descripción:* Semáforo consolidado con ícono y forma para los 10 indicadores de `metas_bsc` en la tabla del Balanced Scorecard.
+
+```dax
+Título Detalle Tienda =
+VAR _t = SELECTEDVALUE(dim_tienda[nombre_tienda], "Todas las tiendas")
+VAR _r = SELECTEDVALUE(dim_tienda[region], "")
+RETURN
+    "Detalle operativo de tienda: " & _t & IF(_r <> "", " — Región " & _r, "")
+```
+*Descripción:* Encabezado dinámico para la página oculta de drill-through `Detalle de tienda`.
 
 ```dax
 Ranking Tiendas Cumplimiento =
 IF(
     HASONEVALUE(dim_tienda[nombre_tienda]),
     RANKX(
-        ALLSELECTED(dim_tienda[nombre_tienda]),
+        ALLSELECTED(dim_tienda),
         [Cumplimiento Presupuesto %],
         ,
         DESC,
@@ -484,6 +648,6 @@ IF(
 
 ### 3. `Ranking Tiendas Cumplimiento` (`RANKX` y transición de contexto)
 1. **Contexto de filtro inicial:** En una tabla por tienda, cada fila tiene un contexto de filtro sobre una única tienda (por ejemplo, `Quetzal Xela`).
-2. **Modificación de contexto con `ALLSELECTED`:** `RANKX` recibe como primer argumento `ALLSELECTED(dim_tienda[nombre_tienda])`, que elimina el filtro individual de la fila actual pero respeta los segmentadores externos (como Año o Región), construyendo la lista de todas las tiendas visibles a iterar.
+2. **Modificación de contexto con `ALLSELECTED`:** `RANKX` recibe como primer argumento `ALLSELECTED(dim_tienda)`, que elimina los filtros de jerarquía de la fila actual (región, departamento y tienda) pero respeta los segmentadores externos (como Año o Región), construyendo la lista de todas las tiendas visibles a iterar.
 3. **Contexto de fila → Transición de contexto:** Para cada tienda de esa lista, `RANKX` abre un **contexto de fila**. Al invocar la medida explícita `[Cumplimiento Presupuesto %]`, DAX aplica automáticamente un `CALCULATE` implícito (**transición de contexto**) que convierte el nombre de tienda del contexto de fila en un contexto de filtro equivalente sobre `dim_tienda`, el cual se propaga simultáneamente hacia `fact_ventas` y `fact_presupuesto`.
 4. **Ordenamiento:** `RANKX` compara el cumplimiento de la tienda de la fila actual contra los resultados de la tabla iterada y asigna el puesto (en 2026 YTD: `#1 Quetzal Santa Elena` con `113.49 %`, `#2 Quetzal Xela` con `113.44 %`, hasta `#12 Quetzal Escuintla` con `82.36 %`).

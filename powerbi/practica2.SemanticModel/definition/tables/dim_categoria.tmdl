@@ -1,0 +1,34 @@
+/// 8 categorías de productos.
+table dim_categoria
+	lineageTag: 71c351bc-e4e4-5581-96f5-7bfd96028dca
+
+	column categoria_sk
+		dataType: int64
+		isHidden
+		lineageTag: d652628b-2cf1-54d6-a714-ad01ba8cddc5
+		summarizeBy: none
+		sourceColumn: categoria_sk
+
+	column codigo_categoria
+		dataType: string
+		lineageTag: 634e7a3f-0fe5-51b0-8e21-cb98987334e7
+		summarizeBy: none
+		sourceColumn: codigo_categoria
+
+	column nombre_categoria
+		dataType: string
+		lineageTag: 9119e6f8-5c53-5d98-8d8a-72902924d3e0
+		summarizeBy: none
+		sourceColumn: nombre_categoria
+
+	partition dim_categoria = m
+		mode: import
+		source =
+				let
+				    Origen = Databricks.Catalogs(Servidor, RutaWarehouse, [Catalog = null, Database = null, EnableAutomaticProxyDiscovery = null]),
+				    Catalogo = Origen{[Name = "workspace", Kind = "Database"]}[Data],
+				    Esquema = Catalogo{[Name = "practica2", Kind = "Schema"]}[Data],
+				    Tabla = Esquema{[Name = "dim_categoria", Kind = "Table"]}[Data]
+				in
+				    Tabla
+

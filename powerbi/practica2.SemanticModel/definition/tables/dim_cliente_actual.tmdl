@@ -1,0 +1,32 @@
+/// Versión vigente actual (es_actual = true) para analizar ventas por segmento actual vía TREATAS.
+table dim_cliente_actual
+	lineageTag: 2ed82c05-b5e4-5aca-abc4-cbd1f45d0911
+
+	column cliente_id
+		dataType: string
+		isHidden
+		lineageTag: 3c4af56e-58db-5e5a-bacb-1d5dfeeeea6c
+		summarizeBy: none
+		sourceColumn: cliente_id
+
+	column segmento_actual
+		dataType: string
+		lineageTag: 3dc584d9-5a6f-5052-bb37-fa05f7135f3e
+		summarizeBy: none
+		sourceColumn: segmento_actual
+
+	partition dim_cliente_actual = m
+		mode: import
+		source =
+				let
+				    Origen = Databricks.Catalogs(Servidor, RutaWarehouse, [Catalog = null, Database = null, EnableAutomaticProxyDiscovery = null]),
+				    Catalogo = Origen{[Name = "workspace", Kind = "Database"]}[Data],
+				    Esquema = Catalogo{[Name = "practica2", Kind = "Schema"]}[Data],
+				    Tabla = Esquema{[Name = "dim_cliente", Kind = "Table"]}[Data],
+				    TablaLocal = Table.Buffer(Tabla),
+				    SoloActual = Table.SelectRows(TablaLocal, each [es_actual] = true),
+				    Cols = Table.SelectColumns(SoloActual, {"cliente_id", "segmento"}),
+				    Resultado = Table.RenameColumns(Cols, {{"segmento", "segmento_actual"}})
+				in
+				    Resultado
+

@@ -1,0 +1,93 @@
+/// 126 productos con jerarquía categoría -> subcategoría -> producto.
+table dim_producto
+	lineageTag: 4dcfe4a5-49cd-5f9f-9491-fbd82f570d06
+
+	column producto_sk
+		dataType: int64
+		isHidden
+		lineageTag: 14f6c2fd-2091-5ed0-a20d-f6e26d602f95
+		summarizeBy: none
+		sourceColumn: producto_sk
+
+	column codigo_producto
+		dataType: string
+		lineageTag: b2acdb47-53a9-5776-bd38-3cfcfecacd99
+		summarizeBy: none
+		sourceColumn: codigo_producto
+
+	column nombre_producto
+		dataType: string
+		lineageTag: 71db7542-f52d-59bd-983c-3f9a32ca3216
+		summarizeBy: none
+		sourceColumn: nombre_producto
+
+	column categoria_sk
+		dataType: int64
+		isHidden
+		lineageTag: d652628b-2cf1-54d6-a714-ad01ba8cddc5
+		summarizeBy: none
+		sourceColumn: categoria_sk
+
+	column subcategoria
+		dataType: string
+		lineageTag: 0f332b5b-1306-5d5c-9608-cf7e33f4d876
+		summarizeBy: none
+		sourceColumn: subcategoria
+
+	column marca
+		dataType: string
+		lineageTag: c5014d73-bd81-52eb-9488-dd37af77562f
+		summarizeBy: none
+		sourceColumn: marca
+
+	column precio_lista
+		dataType: double
+		isHidden
+		formatString: "Q"#,0.00;-"Q"#,0.00;"Q"0.00
+		lineageTag: d17cb0f5-250d-53ef-ad7b-ec16fefaecf8
+		summarizeBy: sum
+		sourceColumn: precio_lista
+
+		annotation SummarizationSetBy = Automatic
+
+	column costo_lista
+		dataType: double
+		isHidden
+		formatString: "Q"#,0.00;-"Q"#,0.00;"Q"0.00
+		lineageTag: 7d3b0895-82fa-5465-b650-2bc78f932e01
+		summarizeBy: sum
+		sourceColumn: costo_lista
+
+		annotation SummarizationSetBy = Automatic
+
+	column categoria_nombre = RELATED(dim_categoria[nombre_categoria])
+		dataType: string
+		lineageTag: 23814a96-b8f0-5bd2-aa5c-942a12a35395
+		summarizeBy: none
+
+	hierarchy 'Jerarquía Producto'
+		lineageTag: 37066e9c-26d3-51bd-a138-c0ba3b959efc
+
+		level Categoría
+			lineageTag: 8d988858-a1ac-53a2-a018-7cdeeb043cd4
+			column: categoria_nombre
+
+		level Subcategoría
+			lineageTag: a17efddc-2faa-5221-8fb9-14a8d845fc32
+			column: subcategoria
+
+		level Producto
+			lineageTag: 2abfda78-4c7c-5cac-af47-5f0c0e4fc34e
+			column: nombre_producto
+
+	partition dim_producto = m
+		mode: import
+		source =
+				let
+				    Origen = Databricks.Catalogs(Servidor, RutaWarehouse, [Catalog = null, Database = null, EnableAutomaticProxyDiscovery = null]),
+				    Catalogo = Origen{[Name = "workspace", Kind = "Database"]}[Data],
+				    Esquema = Catalogo{[Name = "practica2", Kind = "Schema"]}[Data],
+				    Tabla = Esquema{[Name = "dim_producto", Kind = "Table"]}[Data]
+				in
+				    Tabla
+

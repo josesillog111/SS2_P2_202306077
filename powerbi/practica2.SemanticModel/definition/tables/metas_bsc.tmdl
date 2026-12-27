@@ -1,0 +1,67 @@
+/// Metas, umbrales y sentido de los 10 indicadores del Balanced Scorecard.
+table metas_bsc
+	lineageTag: e0fff7be-6f89-5150-b681-3e82cfd009d9
+
+	column indicador_id
+		dataType: int64
+		isHidden
+		lineageTag: 3f53089a-d077-5397-b07e-1fd905927ade
+		summarizeBy: none
+		sourceColumn: indicador_id
+
+	column perspectiva
+		dataType: string
+		lineageTag: 592968a2-8380-5b4a-b40b-683dd1ed6499
+		summarizeBy: none
+		sourceColumn: perspectiva
+
+	column indicador
+		dataType: string
+		lineageTag: ce0ff83e-1d63-599d-8228-2fc7c92721f5
+		summarizeBy: none
+		sourceColumn: indicador
+		sortByColumn: indicador_id
+
+	column unidad
+		dataType: string
+		lineageTag: 72eaf500-5d40-5000-972c-aa03f07c5c51
+		summarizeBy: none
+		sourceColumn: unidad
+
+	column meta
+		dataType: double
+		isHidden
+		formatString: 0.0000
+		lineageTag: f3a7f2e7-2953-5755-93c9-17eaa3450d7a
+		summarizeBy: sum
+		sourceColumn: meta
+
+		annotation SummarizationSetBy = Automatic
+
+	column umbral_alerta
+		dataType: double
+		isHidden
+		formatString: 0.0000
+		lineageTag: 6fbf18fe-cb01-5a4b-9dae-cd05b3dd2c85
+		summarizeBy: sum
+		sourceColumn: umbral_alerta
+
+		annotation SummarizationSetBy = Automatic
+
+	column sentido
+		dataType: string
+		lineageTag: 212f1a69-f647-5f26-96f8-a7732f0913e4
+		summarizeBy: none
+		sourceColumn: sentido
+
+	partition metas_bsc = m
+		mode: import
+		source =
+				let
+				    Origen = Databricks.Catalogs(Servidor, RutaWarehouse, [Catalog = null, Database = null, EnableAutomaticProxyDiscovery = null]),
+				    Catalogo = Origen{[Name = "workspace", Kind = "Database"]}[Data],
+				    Esquema = Catalogo{[Name = "practica2", Kind = "Schema"]}[Data],
+				    Tabla = Esquema{[Name = "metas_bsc", Kind = "Table"]}[Data]
+				in
+				    Tabla
+

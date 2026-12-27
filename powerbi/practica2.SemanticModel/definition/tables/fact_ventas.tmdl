@@ -1,0 +1,142 @@
+/// Hechos de ventas por línea de ticket (columnas numéricas ocultas; usar _Medidas).
+table fact_ventas
+	lineageTag: 00d82793-8e8a-55dd-b1c7-c441b35da538
+
+	column venta_sk
+		dataType: int64
+		isHidden
+		lineageTag: 3c295c42-1eba-5a84-89de-a8d7ab8fda6c
+		summarizeBy: none
+		sourceColumn: venta_sk
+
+	column ticket_id
+		dataType: int64
+		isHidden
+		lineageTag: 960a8ee5-a269-5938-a5c7-43ea7f2bfd84
+		summarizeBy: none
+		sourceColumn: ticket_id
+
+	column linea
+		dataType: int64
+		isHidden
+		lineageTag: 9d3778ac-4028-574c-bfdc-01ee6915a552
+		summarizeBy: none
+		sourceColumn: linea
+
+	column fecha_sk
+		dataType: int64
+		isHidden
+		lineageTag: 5eff849a-87e1-553b-862c-3043f12cecf9
+		summarizeBy: none
+		sourceColumn: fecha_sk
+
+	column tienda_sk
+		dataType: int64
+		isHidden
+		lineageTag: 3736ca4c-8b20-5da5-8fa5-7b5879e5c9b0
+		summarizeBy: none
+		sourceColumn: tienda_sk
+
+	column producto_sk
+		dataType: int64
+		isHidden
+		lineageTag: 14f6c2fd-2091-5ed0-a20d-f6e26d602f95
+		summarizeBy: none
+		sourceColumn: producto_sk
+
+	column cliente_sk
+		dataType: int64
+		isHidden
+		lineageTag: c720ce39-bbb5-5c40-ad57-aa3e3d7e6df4
+		summarizeBy: none
+		sourceColumn: cliente_sk
+
+	column empleado_sk
+		dataType: int64
+		isHidden
+		lineageTag: b70f7759-7874-591a-9e53-a1934be53560
+		summarizeBy: none
+		sourceColumn: empleado_sk
+
+	column es_devolucion
+		dataType: boolean
+		isHidden
+		lineageTag: e4ed047a-b5f7-5f8a-91c4-4a69ac04762e
+		summarizeBy: none
+		sourceColumn: es_devolucion
+
+	column ticket_origen_id
+		dataType: int64
+		isHidden
+		lineageTag: 10668c92-f5f0-5600-a7b2-6712e4a798c4
+		summarizeBy: none
+		sourceColumn: ticket_origen_id
+
+	column cantidad
+		dataType: int64
+		isHidden
+		lineageTag: 7155a881-ada7-5128-819d-4af32b544883
+		summarizeBy: none
+		sourceColumn: cantidad
+
+	column precio_unitario
+		dataType: double
+		isHidden
+		formatString: "Q"#,0.00;-"Q"#,0.00;"Q"0.00
+		lineageTag: 0c7dfd57-98ae-53b3-a3b3-cdd6b715e47c
+		summarizeBy: sum
+		sourceColumn: precio_unitario
+
+		annotation SummarizationSetBy = Automatic
+
+	column venta_bruta
+		dataType: double
+		isHidden
+		formatString: "Q"#,0.00;-"Q"#,0.00;"Q"0.00
+		lineageTag: 3de2724b-f16a-5142-a26c-53b3c6acc133
+		summarizeBy: sum
+		sourceColumn: venta_bruta
+
+		annotation SummarizationSetBy = Automatic
+
+	column descuento
+		dataType: double
+		isHidden
+		formatString: "Q"#,0.00;-"Q"#,0.00;"Q"0.00
+		lineageTag: 7fca4d60-7054-5662-83cc-ece44a60c68e
+		summarizeBy: sum
+		sourceColumn: descuento
+
+		annotation SummarizationSetBy = Automatic
+
+	column venta_neta
+		dataType: double
+		isHidden
+		formatString: "Q"#,0.00;-"Q"#,0.00;"Q"0.00
+		lineageTag: f6080045-8a82-544f-aac0-fc7d39e4a3d7
+		summarizeBy: sum
+		sourceColumn: venta_neta
+
+		annotation SummarizationSetBy = Automatic
+
+	column costo
+		dataType: double
+		isHidden
+		formatString: "Q"#,0.00;-"Q"#,0.00;"Q"0.00
+		lineageTag: d6426d5a-f9e0-5ab0-8232-fbf133ea3174
+		summarizeBy: sum
+		sourceColumn: costo
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_ventas = m
+		mode: import
+		source =
+				let
+				    Origen = Databricks.Catalogs(Servidor, RutaWarehouse, [Catalog = null, Database = null, EnableAutomaticProxyDiscovery = null]),
+				    Catalogo = Origen{[Name = "workspace", Kind = "Database"]}[Data],
+				    Esquema = Catalogo{[Name = "practica2", Kind = "Schema"]}[Data],
+				    Tabla = Esquema{[Name = "fact_ventas", Kind = "Table"]}[Data]
+				in
+				    Tabla
+

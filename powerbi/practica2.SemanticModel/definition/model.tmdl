@@ -1,0 +1,30 @@
+model Model
+	culture: es-ES
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: es-ES
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["dim_fecha","dim_tienda","dim_categoria","dim_producto","dim_cliente","dim_cliente_actual","dim_empleado","metas_bsc","fact_ventas","fact_presupuesto","capacitacion","_Medidas","Servidor","RutaWarehouse"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table dim_fecha
+ref table dim_tienda
+ref table dim_categoria
+ref table dim_producto
+ref table dim_cliente
+ref table dim_cliente_actual
+ref table dim_empleado
+ref table metas_bsc
+ref table fact_ventas
+ref table fact_presupuesto
+ref table capacitacion
+ref table _Medidas
+
+ref cultureInfo es-ES
+

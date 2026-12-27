@@ -1,0 +1,70 @@
+/// Presupuesto mensual de venta y margen por tienda y categoría.
+table fact_presupuesto
+	lineageTag: 7fd81806-62fe-5214-a570-f22e3e96b67e
+
+	column fecha_sk
+		dataType: int64
+		isHidden
+		lineageTag: 5eff849a-87e1-553b-862c-3043f12cecf9
+		summarizeBy: none
+		sourceColumn: fecha_sk
+
+	column anio
+		dataType: int64
+		isHidden
+		lineageTag: 76d8ad9e-a80e-540c-ac5b-e7a110944812
+		summarizeBy: none
+		sourceColumn: anio
+
+	column mes
+		dataType: int64
+		isHidden
+		lineageTag: a9e2c7df-2463-5306-b04e-77339fbc4d40
+		summarizeBy: none
+		sourceColumn: mes
+
+	column tienda_sk
+		dataType: int64
+		isHidden
+		lineageTag: 3736ca4c-8b20-5da5-8fa5-7b5879e5c9b0
+		summarizeBy: none
+		sourceColumn: tienda_sk
+
+	column categoria_sk
+		dataType: int64
+		isHidden
+		lineageTag: d652628b-2cf1-54d6-a714-ad01ba8cddc5
+		summarizeBy: none
+		sourceColumn: categoria_sk
+
+	column presupuesto_venta
+		dataType: double
+		isHidden
+		formatString: "Q"#,0.00;-"Q"#,0.00;"Q"0.00
+		lineageTag: 74bd7259-4ed0-55df-9a15-a19002b1ebad
+		summarizeBy: sum
+		sourceColumn: presupuesto_venta
+
+		annotation SummarizationSetBy = Automatic
+
+	column presupuesto_margen
+		dataType: double
+		isHidden
+		formatString: "Q"#,0.00;-"Q"#,0.00;"Q"0.00
+		lineageTag: d5fb1daf-88b5-5b93-82e9-4150374fe125
+		summarizeBy: sum
+		sourceColumn: presupuesto_margen
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_presupuesto = m
+		mode: import
+		source =
+				let
+				    Origen = Databricks.Catalogs(Servidor, RutaWarehouse, [Catalog = null, Database = null, EnableAutomaticProxyDiscovery = null]),
+				    Catalogo = Origen{[Name = "workspace", Kind = "Database"]}[Data],
+				    Esquema = Catalogo{[Name = "practica2", Kind = "Schema"]}[Data],
+				    Tabla = Esquema{[Name = "fact_presupuesto", Kind = "Table"]}[Data]
+				in
+				    Tabla
+

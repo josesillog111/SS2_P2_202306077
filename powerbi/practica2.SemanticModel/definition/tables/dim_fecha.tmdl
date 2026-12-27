@@ -1,0 +1,121 @@
+/// Dimensión calendario diaria (2025-2026) marcada como tabla de fechas.
+table dim_fecha
+	lineageTag: 821c2243-254b-546b-b754-df41d784c927
+	dataCategory: Time
+
+	column fecha_sk
+		dataType: int64
+		isHidden
+		lineageTag: 5eff849a-87e1-553b-862c-3043f12cecf9
+		summarizeBy: none
+		sourceColumn: fecha_sk
+
+	column fecha
+		dataType: dateTime
+		isKey
+		formatString: yyyy-mm-dd
+		lineageTag: c7c95da2-6ac7-51f1-bcba-552f90ad69d2
+		summarizeBy: none
+		sourceColumn: fecha
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column dia
+		dataType: int64
+		lineageTag: 0cec0846-d27b-5494-9543-836a6ea5ea21
+		summarizeBy: none
+		sourceColumn: dia
+
+	column mes
+		dataType: int64
+		lineageTag: a9e2c7df-2463-5306-b04e-77339fbc4d40
+		summarizeBy: none
+		sourceColumn: mes
+
+	column nombre_mes
+		dataType: string
+		lineageTag: bde2fbd4-9fc1-501b-8f73-c84855de595e
+		summarizeBy: none
+		sourceColumn: nombre_mes
+		sortByColumn: mes
+
+	column trimestre
+		dataType: int64
+		lineageTag: c2418337-3413-5037-b244-346577d79619
+		summarizeBy: none
+		sourceColumn: trimestre
+
+	column anio
+		dataType: int64
+		lineageTag: 76d8ad9e-a80e-540c-ac5b-e7a110944812
+		summarizeBy: none
+		sourceColumn: anio
+
+	column anio_mes
+		dataType: string
+		lineageTag: f1f9fe8d-9a3c-56e4-a971-1b488ac6767c
+		summarizeBy: none
+		sourceColumn: anio_mes
+
+	column dia_semana
+		dataType: int64
+		isHidden
+		lineageTag: f4488ff2-3565-521d-a74e-d11fed61d6fb
+		summarizeBy: none
+		sourceColumn: dia_semana
+
+	column nombre_dia
+		dataType: string
+		lineageTag: 488fc755-27a2-5b2b-b5b3-07faec13ffeb
+		summarizeBy: none
+		sourceColumn: nombre_dia
+		sortByColumn: dia_semana
+
+	column es_fin_de_semana
+		dataType: boolean
+		lineageTag: e760ecef-953c-5dd5-8cf9-236fb83124cf
+		summarizeBy: none
+		sourceColumn: es_fin_de_semana
+
+	column es_feriado
+		dataType: boolean
+		lineageTag: 7ff6aea5-bf16-5b24-b774-2df5bcdd368c
+		summarizeBy: none
+		sourceColumn: es_feriado
+
+	column nombre_feriado
+		dataType: string
+		lineageTag: f38c92f1-7e5b-5329-94db-3b31df575957
+		summarizeBy: none
+		sourceColumn: nombre_feriado
+
+	hierarchy 'Jerarquía Fecha'
+		lineageTag: 8203a5b1-dfc9-5878-b602-5ad366d7c8d6
+
+		level Año
+			lineageTag: 952561b7-30b0-54d5-8ea4-87fe0ae6d460
+			column: anio
+
+		level Trimestre
+			lineageTag: 1096c46e-e02a-52cb-b35d-4f9c6e26dd02
+			column: trimestre
+
+		level Mes
+			lineageTag: ad641327-73de-53df-b9cc-801fe9205d1e
+			column: nombre_mes
+
+		level Día
+			lineageTag: 6c7db72c-2d8f-5666-8806-ecdd82768513
+			column: fecha
+
+	partition dim_fecha = m
+		mode: import
+		source =
+				let
+				    Origen = Databricks.Catalogs(Servidor, RutaWarehouse, [Catalog = null, Database = null, EnableAutomaticProxyDiscovery = null]),
+				    Catalogo = Origen{[Name = "workspace", Kind = "Database"]}[Data],
+				    Esquema = Catalogo{[Name = "practica2", Kind = "Schema"]}[Data],
+				    Tabla = Esquema{[Name = "dim_fecha", Kind = "Table"]}[Data]
+				in
+				    Tabla
+

@@ -1,0 +1,12 @@
+/// Host del workspace de Databricks Free Edition.
+expression Servidor = "dbc-f1a5909f-9621.cloud.databricks.com" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+	lineageTag: 0d181271-d88d-522e-af8c-a2323083a70a
+
+	annotation PBI_ResultType = Text
+
+/// HTTP Path del SQL Warehouse de Databricks.
+expression RutaWarehouse = "/sql/1.0/warehouses/7c52ed4d1696dc61" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+	lineageTag: 3fba0240-6e6d-54c0-8174-75c53785a540
+
+	annotation PBI_ResultType = Text
+

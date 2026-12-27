@@ -1,0 +1,49 @@
+relationship fbd26dcb-d122-54ad-949b-08c934964733
+	fromColumn: fact_ventas.fecha_sk
+	toColumn: dim_fecha.fecha_sk
+
+relationship 1714d057-3a59-5586-af6a-9b5ab6dbe377
+	fromColumn: fact_ventas.tienda_sk
+	toColumn: dim_tienda.tienda_sk
+
+relationship d45274d2-ed03-5ca8-9fa8-572c7df8d641
+	fromColumn: fact_ventas.producto_sk
+	toColumn: dim_producto.producto_sk
+
+relationship 4f3d30a1-36f1-5d06-a2ce-2c0c394ff2d3
+	fromColumn: fact_ventas.cliente_sk
+	toColumn: dim_cliente.cliente_sk
+
+relationship 0a2ab5b1-bd1e-5c38-a2e9-12726004ce73
+	fromColumn: fact_ventas.empleado_sk
+	toColumn: dim_empleado.empleado_sk
+
+relationship ac20a83e-4541-5033-ae8b-ba9b6df35eaf
+	fromColumn: dim_producto.categoria_sk
+	toColumn: dim_categoria.categoria_sk
+
+relationship 44cf7280-8ebf-5d7a-a860-eebded8d0b1f
+	fromColumn: fact_presupuesto.fecha_sk
+	toColumn: dim_fecha.fecha_sk
+
+relationship 7ecd2f73-98e6-5bf3-abc9-b40fb55dab31
+	fromColumn: fact_presupuesto.tienda_sk
+	toColumn: dim_tienda.tienda_sk
+
+relationship f1190d7f-a261-5f98-aa4d-1714195b931f
+	fromColumn: fact_presupuesto.categoria_sk
+	toColumn: dim_categoria.categoria_sk
+
+relationship 0fc47168-df0f-5690-8ea6-89c4261acc68
+	fromColumn: capacitacion.fecha_sk
+	toColumn: dim_fecha.fecha_sk
+
+relationship ed02f629-a8c3-54e1-bf6d-4fe5ba2e0973
+	fromColumn: capacitacion.empleado_sk
+	toColumn: dim_empleado.empleado_sk
+
+relationship 3ca64004-24c0-5e04-9998-bf0a0e374cb8
+	isActive: false
+	fromColumn: dim_empleado.tienda_sk
+	toColumn: dim_tienda.tienda_sk
+

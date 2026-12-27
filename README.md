@@ -65,9 +65,14 @@ Se utiliza **Importación** porque las 686,150 filas caben cómodamente en memor
 
 ## 4. Capturas del tablero
 
-*(Agregar aquí las capturas finales exportadas desde Power BI Desktop sin exponer tokens ni credenciales.)*
+### 4.1 Resumen ejecutivo
+![Resumen ejecutivo](docs/captura_01_resumen.png)
 
-1. **Resumen ejecutivo:** `docs/captura_01_resumen.png`
-2. **Balanced Scorecard:** `docs/captura_02_bsc.png`
-3. **Tiendas y categorías (+ Detalle de tienda):** `docs/captura_03_tiendas.png`
-4. **Cierre del año 2026:** `docs/captura_04_cierre.png`
+### 4.2 Balanced Scorecard
+![Balanced Scorecard](docs/captura_02_bsc.png)
+
+### 4.3 Tiendas y categorías
+![Tiendas y categorías](docs/captura_03_tiendas.png)
+
+### 4.4 Cierre del año 2026
+![Cierre del año 2026](docs/captura_04_cierre.png)

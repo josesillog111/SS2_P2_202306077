@@ -1,0 +1,629 @@
+﻿/// Tabla dedicada exclusivamente a las medidas explícitas DAX del tablero.
+table _Medidas
+	lineageTag: 97f685d6-768c-5dfd-ae54-a66f005bce31
+
+	/// Suma de venta_neta en quetzales con devoluciones ya restadas.
+	measure 'Ventas Netas' = SUM(fact_ventas[venta_neta])
+		formatString: "Q"#,0.00;-"Q"#,0.00;"Q"0.00
+		displayFolder: 01. Base
+		lineageTag: 347aa787-c426-5a29-a1b3-45e3290860bf
+
+	/// Unidades netas vendidas (devoluciones restadas).
+	measure Unidades = SUM(fact_ventas[cantidad])
+		formatString: #,0
+		displayFolder: 01. Base
+		lineageTag: 013c6566-830a-52aa-8148-efd268ec9097
+
+	/// Costo total de la mercadería vendida en quetzales.
+	measure Costo = SUM(fact_ventas[costo])
+		formatString: "Q"#,0.00;-"Q"#,0.00;"Q"0.00
+		displayFolder: 01. Base
+		lineageTag: f438b72d-c998-5a9a-8535-9c561b978dba
+
+	/// Utilidad bruta en quetzales (Ventas Netas - Costo).
+	measure 'Margen Bruto' = [Ventas Netas] - [Costo]
+		formatString: "Q"#,0.00;-"Q"#,0.00;"Q"0.00
+		displayFolder: 01. Base
+		lineageTag: 92e3aea2-9da3-57d9-8d3f-7cf1f8b5a585
+
+	/// Margen bruto como porcentaje de ventas netas.
+	measure 'Margen %' = DIVIDE([Margen Bruto], [Ventas Netas])
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: 01. Base
+		lineageTag: 75612a53-c324-58b2-b770-c2940f5ea41e
+
+	/// Tickets distintos de venta sin contar devoluciones.
+	measure Tickets = CALCULATE(DISTINCTCOUNT(fact_ventas[ticket_id]), fact_ventas[es_devolucion] = FALSE())
+		formatString: #,0
+		displayFolder: 01. Base
+		lineageTag: c127b3cb-8c88-5193-8bcf-1bcf54575ddb
+
+	/// Venta neta promedio por ticket.
+	measure 'Ticket Promedio' = DIVIDE([Ventas Netas], [Tickets])
+		formatString: "Q"#,0.00;-"Q"#,0.00;"Q"0.00
+		displayFolder: 01. Base
+		lineageTag: 03a5b216-864a-5520-8232-e7de0b9a612f
+
+	/// Proporción de descuento otorgado sobre venta bruta.
+	measure 'Descuento sobre Venta Bruta' = DIVIDE(SUM(fact_ventas[descuento]), SUM(fact_ventas[venta_bruta]))
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: 01. Base
+		lineageTag: 392d000f-fe3f-5b02-b917-1a520bebeabb
+
+	/// Monto neto devuelto en positivo dividido entre las ventas netas sin devoluciones.
+	measure 'Tasa de Devoluciones' =
+			VAR _dev = ABS(CALCULATE(SUM(fact_ventas[venta_neta]), fact_ventas[es_devolucion] = TRUE()))
+			VAR _sin_dev = CALCULATE(SUM(fact_ventas[venta_neta]), fact_ventas[es_devolucion] = FALSE())
+			RETURN DIVIDE(_dev, _sin_dev)
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: 01. Base
+		lineageTag: e610caeb-07f4-548d-8fc8-20c6d03a0ac6
+
+	/// Clientes identificados distintos con al menos una compra.
+	measure 'Clientes Activos' = CALCULATE(DISTINCTCOUNT(dim_cliente[cliente_id]), fact_ventas[es_devolucion] = FALSE(), fact_ventas[cliente_sk] <> 0)
+		formatString: #,0
+		displayFolder: 01. Base
+		lineageTag: 5dc7b7f8-e941-52bd-af3e-cea117741641
+
+	/// Participación de ventas a clientes identificados sobre ventas netas.
+	measure 'Ventas a Clientes Identificados %' = DIVIDE(CALCULATE([Ventas Netas], fact_ventas[cliente_sk] <> 0), [Ventas Netas])
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: 01. Base
+		lineageTag: 412ffda6-2778-5256-9330-b33aa0813b54
+
+	/// Última fecha con transacciones reales registradas (2026-11-30).
+	measure 'Fecha Corte Ventas' =
+			VAR _max_sk = CALCULATE(MAX(fact_ventas[fecha_sk]), REMOVEFILTERS())
+			RETURN LOOKUPVALUE(dim_fecha[fecha], dim_fecha[fecha_sk], _max_sk)
+		formatString: yyyy-mm-dd
+		displayFolder: 02. Inteligencia de Tiempo
+		lineageTag: 10c0c987-26f0-529c-a6af-604e26d24ccb
+
+	/// Ventas netas acumuladas del mes a la fecha.
+	measure 'Ventas MTD' = TOTALMTD([Ventas Netas], dim_fecha[fecha])
+		formatString: "Q"#,0.00;-"Q"#,0.00;"Q"0.00
+		displayFolder: 02. Inteligencia de Tiempo
+		lineageTag: 3a0e7be4-0cfc-57af-87c5-10d2fca12d26
+
+	/// Ventas netas acumuladas del trimestre a la fecha.
+	measure 'Ventas QTD' = TOTALQTD([Ventas Netas], dim_fecha[fecha])
+		formatString: "Q"#,0.00;-"Q"#,0.00;"Q"0.00
+		displayFolder: 02. Inteligencia de Tiempo
+		lineageTag: 91f16437-37ee-53ad-b75d-da8e57871e2a
+
+	/// Ventas netas acumuladas del año a la fecha.
+	measure 'Ventas YTD' = TOTALYTD([Ventas Netas], dim_fecha[fecha])
+		formatString: "Q"#,0.00;-"Q"#,0.00;"Q"0.00
+		displayFolder: 02. Inteligencia de Tiempo
+		lineageTag: 3eb25047-d206-5d15-a571-49fb2b3afd54
+
+	/// Ventas netas del mismo periodo del año anterior limitadas a los días con ventas reales.
+	measure 'Ventas Año Anterior' =
+			VAR _corte = [Fecha Corte Ventas]
+			VAR _fechas = FILTER(VALUES(dim_fecha[fecha]), dim_fecha[fecha] <= _corte)
+			RETURN CALCULATE([Ventas Netas], SAMEPERIODLASTYEAR(_fechas))
+		formatString: "Q"#,0.00;-"Q"#,0.00;"Q"0.00
+		displayFolder: 02. Inteligencia de Tiempo
+		lineageTag: 949794ae-5a0c-5570-b084-a4b7735cd678
+
+	/// Ventas acumuladas del año anterior hasta la misma fecha equivalente del año actual.
+	measure 'Ventas Año Anterior YTD' =
+			VAR _corte = [Fecha Corte Ventas]
+			VAR _max = MIN(MAX(dim_fecha[fecha]), _corte)
+			RETURN CALCULATE([Ventas Netas], DATESYTD(SAMEPERIODLASTYEAR(FILTER(ALL(dim_fecha[fecha]), dim_fecha[fecha] <= _max))))
+		formatString: "Q"#,0.00;-"Q"#,0.00;"Q"0.00
+		displayFolder: 02. Inteligencia de Tiempo
+		lineageTag: 5f1d6948-1589-5f46-a9e8-82f171205c6a
+
+	/// Variación porcentual interanual; devuelve BLANK() si no hay base o la tienda abrió después del inicio del periodo anterior.
+	measure 'Variación % vs Año Anterior' =
+			VAR _actual = [Ventas Netas]
+			VAR _ant = [Ventas Año Anterior]
+			VAR _inicio_ant = EDATE(MIN(dim_fecha[fecha]), -12)
+			VAR _una_tienda = HASONEVALUE(dim_tienda[tienda_sk])
+			VAR _apertura = SELECTEDVALUE(dim_tienda[fecha_apertura])
+			VAR _sin_base = _una_tienda && _apertura > _inicio_ant
+			RETURN IF(_sin_base || ISBLANK(_ant) || _ant <= 0, BLANK(), DIVIDE(_actual - _ant, _ant))
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: 02. Inteligencia de Tiempo
+		lineageTag: 8d863b36-7ab2-5e65-b551-43bf6eed6fb5
+
+	/// Variación porcentual contra el mes calendario anterior.
+	measure 'Variación % vs Mes Anterior' =
+			VAR _actual = [Ventas Netas]
+			VAR _mes_ant = CALCULATE([Ventas Netas], DATEADD(dim_fecha[fecha], -1, MONTH))
+			RETURN IF(ISBLANK(_mes_ant) || _mes_ant <= 0, BLANK(), DIVIDE(_actual - _mes_ant, _mes_ant))
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: 02. Inteligencia de Tiempo
+		lineageTag: a7044462-2f0c-5d36-bbe7-ecbcf870ce8f
+
+	/// Promedio móvil de ventas de los últimos 3 meses calendario.
+	measure 'Ventas Promedio Móvil 3M' =
+			VAR _corte = [Fecha Corte Ventas]
+			VAR _max = MIN(MAX(dim_fecha[fecha]), _corte)
+			RETURN AVERAGEX(DATESINPERIOD(dim_fecha[fecha], _max, -3, MONTH), [Ventas Netas])
+		formatString: "Q"#,0.00;-"Q"#,0.00;"Q"0.00
+		displayFolder: 02. Inteligencia de Tiempo
+		lineageTag: e18a0cd2-f5a8-5cd0-af58-3c1fe32cc265
+
+	/// Presupuesto de venta (mes x tienda x categoría). Devuelve BLANK() si se filtra por producto o día.
+	measure Presupuesto = IF(ISFILTERED(dim_producto[nombre_producto]) || ISFILTERED(dim_producto[subcategoria]) || ISFILTERED(dim_producto[marca]) || ISFILTERED(dim_fecha[fecha]), BLANK(), SUM(fact_presupuesto[presupuesto_venta]))
+		formatString: "Q"#,0.00;-"Q"#,0.00;"Q"0.00
+		displayFolder: 03. Presupuesto
+		lineageTag: ac6c12b4-f5af-5821-a83a-c6a89bfe60dd
+
+	/// Presupuesto acotado a los meses con ventas reales para calcular cumplimiento justo.
+	measure 'Presupuesto Comparable' =
+			VAR _corte = [Fecha Corte Ventas]
+			RETURN
+			    IF(
+			        ISFILTERED(dim_producto[nombre_producto])
+			            || ISFILTERED(dim_producto[subcategoria])
+			            || ISFILTERED(dim_producto[marca])
+			            || ISFILTERED(dim_fecha[fecha]),
+			        BLANK(),
+			        CALCULATE(
+			            SUM(fact_presupuesto[presupuesto_venta]),
+			            KEEPFILTERS(dim_fecha[fecha] <= _corte)
+			        )
+			    )
+		formatString: "Q"#,0.00;-"Q"#,0.00;"Q"0.00
+		displayFolder: 03. Presupuesto
+		lineageTag: c2abbf99-9444-55c4-b99c-012d10bcc1b5
+
+	/// Presupuesto acumulado del año hasta el último mes con ventas reales.
+	measure 'Presupuesto YTD' =
+			VAR _corte = [Fecha Corte Ventas]
+			RETURN
+			    IF(
+			        ISFILTERED(dim_producto[nombre_producto])
+			            || ISFILTERED(dim_fecha[fecha]),
+			        BLANK(),
+			        CALCULATE(
+			            TOTALYTD(SUM(fact_presupuesto[presupuesto_venta]), dim_fecha[fecha]),
+			            KEEPFILTERS(dim_fecha[fecha] <= _corte)
+			        )
+			    )
+		formatString: "Q"#,0.00;-"Q"#,0.00;"Q"0.00
+		displayFolder: 03. Presupuesto
+		lineageTag: 5836b809-582a-5bda-a741-1ff927b658c4
+
+	/// Desviación en quetzales entre ventas netas y presupuesto comparable.
+	measure 'Desviación Presupuesto' =
+			VAR _p = [Presupuesto Comparable]
+			RETURN IF(ISBLANK(_p), BLANK(), [Ventas Netas] - _p)
+		formatString: "Q"#,0.00;-"Q"#,0.00;"Q"0.00
+		displayFolder: 03. Presupuesto
+		lineageTag: 3f3aab14-de16-5400-973a-d0194cd75a0c
+
+	/// Porcentaje de cumplimiento de ventas netas frente al presupuesto comparable.
+	measure 'Cumplimiento Presupuesto %' = DIVIDE([Ventas Netas], [Presupuesto Comparable])
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: 03. Presupuesto
+		lineageTag: b5e08650-073a-5387-b78d-7aec75a1e1cb
+
+	/// Presupuesto de margen bruto acotado a los meses con ventas reales.
+	measure 'Presupuesto Margen' =
+			VAR _corte = [Fecha Corte Ventas]
+			RETURN
+			    IF(
+			        ISFILTERED(dim_producto[nombre_producto])
+			            || ISFILTERED(dim_fecha[fecha]),
+			        BLANK(),
+			        CALCULATE(
+			            SUM(fact_presupuesto[presupuesto_margen]),
+			            KEEPFILTERS(dim_fecha[fecha] <= _corte)
+			        )
+			    )
+		formatString: "Q"#,0.00;-"Q"#,0.00;"Q"0.00
+		displayFolder: 03. Presupuesto
+		lineageTag: 3811742e-05cb-5c6d-9fa6-67cba8c0b0ee
+
+	/// Desviación en quetzales del margen bruto real contra el presupuesto de margen.
+	measure 'Margen vs Presupuesto Margen' =
+			VAR _pm = [Presupuesto Margen]
+			RETURN IF(ISBLANK(_pm), BLANK(), [Margen Bruto] - _pm)
+		formatString: "Q"#,0.00;-"Q"#,0.00;"Q"0.00
+		displayFolder: 03. Presupuesto
+		lineageTag: e8086c44-6e8c-5ab5-a79d-6e73b2de9709
+
+	/// Cumplimiento observado entre septiembre y noviembre de 2026 en el contexto de filtro visible.
+	measure 'Cumplimiento Últimos 3 Meses' =
+			VAR _v3 = CALCULATE([Ventas Netas], REMOVEFILTERS(dim_fecha), dim_fecha[anio] = 2026, dim_fecha[mes] IN { 9, 10, 11 })
+			VAR _p3 = CALCULATE(SUM(fact_presupuesto[presupuesto_venta]), REMOVEFILTERS(dim_fecha), dim_fecha[anio] = 2026, dim_fecha[mes] IN { 9, 10, 11 })
+			RETURN DIVIDE(_v3, _p3)
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: 04. Proyección de Cierre
+		lineageTag: 273001ec-f4dd-577d-87dc-c999219a686f
+
+	/// Proyección de ventas de diciembre 2026 ajustada por el cumplimiento de los últimos 3 meses.
+	measure 'Proyección Diciembre 2026' =
+			VAR _en_mes = ISFILTERED(dim_fecha[mes]) || ISFILTERED(dim_fecha[nombre_mes]) || ISFILTERED(dim_fecha[anio_mes])
+			VAR _mostrar = NOT _en_mes || (SELECTEDVALUE(dim_fecha[mes]) = 12 && SELECTEDVALUE(dim_fecha[anio], 2026) = 2026)
+			VAR _pdic = CALCULATE(SUM(fact_presupuesto[presupuesto_venta]), REMOVEFILTERS(dim_fecha), dim_fecha[anio] = 2026, dim_fecha[mes] = 12)
+			RETURN IF(_mostrar, _pdic * [Cumplimiento Últimos 3 Meses], BLANK())
+		formatString: "Q"#,0.00;-"Q"#,0.00;"Q"0.00
+		displayFolder: 04. Proyección de Cierre
+		lineageTag: 2fbac281-9799-5d0f-b737-5cf7fdbd53d7
+
+	/// Proyección anual de cierre 2026: ventas reales ene-nov más proyección ajustada de diciembre.
+	measure 'Proyección Cierre 2026' =
+			VAR _v_ytd = CALCULATE([Ventas Netas], REMOVEFILTERS(dim_fecha), dim_fecha[anio] = 2026, dim_fecha[mes] <= 11)
+			VAR _p_dic = CALCULATE([Proyección Diciembre 2026], REMOVEFILTERS(dim_fecha))
+			RETURN _v_ytd + _p_dic
+		formatString: "Q"#,0.00;-"Q"#,0.00;"Q"0.00
+		displayFolder: 04. Proyección de Cierre
+		lineageTag: bbf63424-b903-5cd6-9c98-0706b9216cf2
+
+	/// Ventas netas usando la versión SCD Tipo 2 del cliente vigente al momento de la compra.
+	measure 'Ventas por Segmento al Comprar' =
+			IF(
+			    ISFILTERED(dim_cliente_actual[segmento_actual]) && NOT ISFILTERED(dim_cliente[segmento]),
+			    CALCULATE([Ventas Netas], TREATAS(VALUES(dim_cliente_actual[segmento_actual]), dim_cliente[segmento])),
+			    [Ventas Netas]
+			)
+		formatString: "Q"#,0.00;-"Q"#,0.00;"Q"0.00
+		displayFolder: 05. Clientes
+		lineageTag: 76df18ee-e3b4-5a71-8ec3-23d576fa7cdc
+
+	/// Ventas netas agrupadas por el segmento actual vigente del cliente mediante TREATAS.
+	measure 'Ventas por Segmento Actual' = CALCULATE([Ventas Netas], TREATAS(VALUES(dim_cliente_actual[cliente_id]), dim_cliente[cliente_id]))
+		formatString: "Q"#,0.00;-"Q"#,0.00;"Q"0.00
+		displayFolder: 05. Clientes
+		lineageTag: d134f29d-06aa-5d7e-9907-d5428c80ac63
+
+	/// Participación de ventas del segmento Premium al comprar sobre ventas a clientes identificados.
+	measure 'Ventas a Clientes Premium %' = DIVIDE(CALCULATE([Ventas Netas], fact_ventas[cliente_sk] <> 0, dim_cliente[segmento] = "Premium"), CALCULATE([Ventas Netas], fact_ventas[cliente_sk] <> 0))
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: 05. Clientes
+		lineageTag: 4a9a8e22-1d7a-597a-806f-de645a90467b
+
+	/// Empleados con fecha_ingreso hasta el último día del trimestre o fecha de corte.
+	measure 'Empleados Elegibles Trimestre' =
+			VAR _corte = [Fecha Corte Ventas]
+			VAR _fin = MIN(MAX(dim_fecha[fecha]), _corte)
+			RETURN CALCULATE(DISTINCTCOUNT(dim_empleado[empleado_sk]), REMOVEFILTERS(dim_fecha), dim_empleado[fecha_ingreso] <= _fin)
+		formatString: #,0
+		displayFolder: 06. Aprendizaje
+		lineageTag: a2a5900e-2939-5e5d-b460-8dc85764151d
+
+	/// Porcentaje de empleados elegibles capacitados en el trimestre.
+	measure 'Empleados Capacitados Trimestre %' =
+			VAR _corte = [Fecha Corte Ventas]
+			VAR _ult_trim = CALCULATE(MAX(dim_fecha[trimestre]), dim_fecha[fecha] <= _corte)
+			RETURN
+			    IF(
+			        HASONEVALUE(dim_fecha[trimestre]),
+			        DIVIDE(DISTINCTCOUNT(capacitacion[empleado_sk]), [Empleados Elegibles Trimestre]),
+			        CALCULATE(
+			            DIVIDE(DISTINCTCOUNT(capacitacion[empleado_sk]), [Empleados Elegibles Trimestre]),
+			            dim_fecha[trimestre] = _ult_trim
+			        )
+			    )
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: 06. Aprendizaje
+		lineageTag: 29a7fbd4-f695-5dbe-a9a0-0879929f48d1
+
+	/// Promedio de horas de capacitación por empleado elegible en el trimestre.
+	measure 'Horas Capacitación por Empleado' =
+			VAR _corte = [Fecha Corte Ventas]
+			VAR _ult_trim = CALCULATE(MAX(dim_fecha[trimestre]), dim_fecha[fecha] <= _corte)
+			RETURN
+			    IF(
+			        HASONEVALUE(dim_fecha[trimestre]),
+			        DIVIDE(SUM(capacitacion[horas]), [Empleados Elegibles Trimestre]),
+			        CALCULATE(
+			            DIVIDE(SUM(capacitacion[horas]), [Empleados Elegibles Trimestre]),
+			            dim_fecha[trimestre] = _ult_trim
+			        )
+			    )
+		formatString: 0.00
+		displayFolder: 06. Aprendizaje
+		lineageTag: 751b16dc-ae94-5b06-873a-ac7193df5696
+
+	/// Semáforo dinámico leído de metas_bsc (indicador_id = 1) para [Variación % vs Año Anterior].
+	measure 'Estado BSC YoY' =
+			VAR _val = [Variación % vs Año Anterior]
+			VAR _meta = LOOKUPVALUE(metas_bsc[meta], metas_bsc[indicador_id], 1)
+			VAR _umbral = LOOKUPVALUE(metas_bsc[umbral_alerta], metas_bsc[indicador_id], 1)
+			VAR _sentido = LOOKUPVALUE(metas_bsc[sentido], metas_bsc[indicador_id], 1)
+			RETURN
+			    SWITCH(
+			        TRUE(),
+			        ISBLANK(_val), "⚪ — Sin base",
+			        _sentido = "mayor" && _val >= _meta, "🟢 ▲ Verde",
+			        _sentido = "mayor" && _val >= _umbral, "🟡 ◆ Amarillo",
+			        _sentido = "menor" && _val <= _meta, "🟢 ▲ Verde",
+			        _sentido = "menor" && _val <= _umbral, "🟡 ◆ Amarillo",
+			        "🔴 ▼ Rojo"
+			    )
+		displayFolder: 07. Semáforos y Ranking
+		lineageTag: a92ad34a-0657-532a-9a35-1293e8a38f8f
+
+	/// Semáforo dinámico leído de metas_bsc (indicador_id = 2) para [Margen %].
+	measure 'Estado BSC Margen' =
+			VAR _val = [Margen %]
+			VAR _meta = LOOKUPVALUE(metas_bsc[meta], metas_bsc[indicador_id], 2)
+			VAR _umbral = LOOKUPVALUE(metas_bsc[umbral_alerta], metas_bsc[indicador_id], 2)
+			VAR _sentido = LOOKUPVALUE(metas_bsc[sentido], metas_bsc[indicador_id], 2)
+			RETURN
+			    SWITCH(
+			        TRUE(),
+			        ISBLANK(_val), "⚪ — Sin base",
+			        _sentido = "mayor" && _val >= _meta, "🟢 ▲ Verde",
+			        _sentido = "mayor" && _val >= _umbral, "🟡 ◆ Amarillo",
+			        _sentido = "menor" && _val <= _meta, "🟢 ▲ Verde",
+			        _sentido = "menor" && _val <= _umbral, "🟡 ◆ Amarillo",
+			        "🔴 ▼ Rojo"
+			    )
+		displayFolder: 07. Semáforos y Ranking
+		lineageTag: ae145b2a-b9fb-5ff6-b2d1-5f6459c141b3
+
+	/// Semáforo dinámico leído de metas_bsc (indicador_id = 3) para [Cumplimiento Presupuesto %].
+	measure 'Estado BSC Cumplimiento' =
+			VAR _val = [Cumplimiento Presupuesto %]
+			VAR _meta = LOOKUPVALUE(metas_bsc[meta], metas_bsc[indicador_id], 3)
+			VAR _umbral = LOOKUPVALUE(metas_bsc[umbral_alerta], metas_bsc[indicador_id], 3)
+			VAR _sentido = LOOKUPVALUE(metas_bsc[sentido], metas_bsc[indicador_id], 3)
+			RETURN
+			    SWITCH(
+			        TRUE(),
+			        ISBLANK(_val), "⚪ — Sin base",
+			        _sentido = "mayor" && _val >= _meta, "🟢 ▲ Verde",
+			        _sentido = "mayor" && _val >= _umbral, "🟡 ◆ Amarillo",
+			        _sentido = "menor" && _val <= _meta, "🟢 ▲ Verde",
+			        _sentido = "menor" && _val <= _umbral, "🟡 ◆ Amarillo",
+			        "🔴 ▼ Rojo"
+			    )
+		displayFolder: 07. Semáforos y Ranking
+		lineageTag: 406fd69b-823d-5457-9a2f-4dfec1d6683f
+
+	/// Semáforo dinámico leído de metas_bsc (indicador_id = 4) para [Ticket Promedio].
+	measure 'Estado BSC Ticket Promedio' =
+			VAR _val = [Ticket Promedio]
+			VAR _meta = LOOKUPVALUE(metas_bsc[meta], metas_bsc[indicador_id], 4)
+			VAR _umbral = LOOKUPVALUE(metas_bsc[umbral_alerta], metas_bsc[indicador_id], 4)
+			VAR _sentido = LOOKUPVALUE(metas_bsc[sentido], metas_bsc[indicador_id], 4)
+			RETURN
+			    SWITCH(
+			        TRUE(),
+			        ISBLANK(_val), "⚪ — Sin base",
+			        _sentido = "mayor" && _val >= _meta, "🟢 ▲ Verde",
+			        _sentido = "mayor" && _val >= _umbral, "🟡 ◆ Amarillo",
+			        _sentido = "menor" && _val <= _meta, "🟢 ▲ Verde",
+			        _sentido = "menor" && _val <= _umbral, "🟡 ◆ Amarillo",
+			        "🔴 ▼ Rojo"
+			    )
+		displayFolder: 07. Semáforos y Ranking
+		lineageTag: 84e6df74-da26-54d1-a753-67c4aed319d5
+
+	/// Semáforo dinámico leído de metas_bsc (indicador_id = 5) para [Ventas a Clientes Identificados %].
+	measure 'Estado BSC Clientes Identificados' =
+			VAR _val = [Ventas a Clientes Identificados %]
+			VAR _meta = LOOKUPVALUE(metas_bsc[meta], metas_bsc[indicador_id], 5)
+			VAR _umbral = LOOKUPVALUE(metas_bsc[umbral_alerta], metas_bsc[indicador_id], 5)
+			VAR _sentido = LOOKUPVALUE(metas_bsc[sentido], metas_bsc[indicador_id], 5)
+			RETURN
+			    SWITCH(
+			        TRUE(),
+			        ISBLANK(_val), "⚪ — Sin base",
+			        _sentido = "mayor" && _val >= _meta, "🟢 ▲ Verde",
+			        _sentido = "mayor" && _val >= _umbral, "🟡 ◆ Amarillo",
+			        _sentido = "menor" && _val <= _meta, "🟢 ▲ Verde",
+			        _sentido = "menor" && _val <= _umbral, "🟡 ◆ Amarillo",
+			        "🔴 ▼ Rojo"
+			    )
+		displayFolder: 07. Semáforos y Ranking
+		lineageTag: 62364d76-e5a6-55ac-8f38-6ce810502b44
+
+	/// Semáforo dinámico leído de metas_bsc (indicador_id = 6) para [Ventas a Clientes Premium %].
+	measure 'Estado BSC Clientes Premium' =
+			VAR _val = [Ventas a Clientes Premium %]
+			VAR _meta = LOOKUPVALUE(metas_bsc[meta], metas_bsc[indicador_id], 6)
+			VAR _umbral = LOOKUPVALUE(metas_bsc[umbral_alerta], metas_bsc[indicador_id], 6)
+			VAR _sentido = LOOKUPVALUE(metas_bsc[sentido], metas_bsc[indicador_id], 6)
+			RETURN
+			    SWITCH(
+			        TRUE(),
+			        ISBLANK(_val), "⚪ — Sin base",
+			        _sentido = "mayor" && _val >= _meta, "🟢 ▲ Verde",
+			        _sentido = "mayor" && _val >= _umbral, "🟡 ◆ Amarillo",
+			        _sentido = "menor" && _val <= _meta, "🟢 ▲ Verde",
+			        _sentido = "menor" && _val <= _umbral, "🟡 ◆ Amarillo",
+			        "🔴 ▼ Rojo"
+			    )
+		displayFolder: 07. Semáforos y Ranking
+		lineageTag: 2a907b13-a9d2-5da0-824b-31e05e7ead60
+
+	/// Semáforo dinámico leído de metas_bsc (indicador_id = 7) para [Tasa de Devoluciones].
+	measure 'Estado BSC Devoluciones' =
+			VAR _val = [Tasa de Devoluciones]
+			VAR _meta = LOOKUPVALUE(metas_bsc[meta], metas_bsc[indicador_id], 7)
+			VAR _umbral = LOOKUPVALUE(metas_bsc[umbral_alerta], metas_bsc[indicador_id], 7)
+			VAR _sentido = LOOKUPVALUE(metas_bsc[sentido], metas_bsc[indicador_id], 7)
+			RETURN
+			    SWITCH(
+			        TRUE(),
+			        ISBLANK(_val), "⚪ — Sin base",
+			        _sentido = "mayor" && _val >= _meta, "🟢 ▲ Verde",
+			        _sentido = "mayor" && _val >= _umbral, "🟡 ◆ Amarillo",
+			        _sentido = "menor" && _val <= _meta, "🟢 ▲ Verde",
+			        _sentido = "menor" && _val <= _umbral, "🟡 ◆ Amarillo",
+			        "🔴 ▼ Rojo"
+			    )
+		displayFolder: 07. Semáforos y Ranking
+		lineageTag: 665d6107-152f-5f84-9b42-9135ed31e6c2
+
+	/// Semáforo dinámico leído de metas_bsc (indicador_id = 8) para [Descuento sobre Venta Bruta].
+	measure 'Estado BSC Descuento' =
+			VAR _val = [Descuento sobre Venta Bruta]
+			VAR _meta = LOOKUPVALUE(metas_bsc[meta], metas_bsc[indicador_id], 8)
+			VAR _umbral = LOOKUPVALUE(metas_bsc[umbral_alerta], metas_bsc[indicador_id], 8)
+			VAR _sentido = LOOKUPVALUE(metas_bsc[sentido], metas_bsc[indicador_id], 8)
+			RETURN
+			    SWITCH(
+			        TRUE(),
+			        ISBLANK(_val), "⚪ — Sin base",
+			        _sentido = "mayor" && _val >= _meta, "🟢 ▲ Verde",
+			        _sentido = "mayor" && _val >= _umbral, "🟡 ◆ Amarillo",
+			        _sentido = "menor" && _val <= _meta, "🟢 ▲ Verde",
+			        _sentido = "menor" && _val <= _umbral, "🟡 ◆ Amarillo",
+			        "🔴 ▼ Rojo"
+			    )
+		displayFolder: 07. Semáforos y Ranking
+		lineageTag: cf5db7e7-64ab-51f8-8a49-5a1e9f0b0796
+
+	/// Semáforo dinámico leído de metas_bsc (indicador_id = 9) para [Empleados Capacitados Trimestre %].
+	measure 'Estado BSC Empleados Capacitados' =
+			VAR _val = [Empleados Capacitados Trimestre %]
+			VAR _meta = LOOKUPVALUE(metas_bsc[meta], metas_bsc[indicador_id], 9)
+			VAR _umbral = LOOKUPVALUE(metas_bsc[umbral_alerta], metas_bsc[indicador_id], 9)
+			VAR _sentido = LOOKUPVALUE(metas_bsc[sentido], metas_bsc[indicador_id], 9)
+			RETURN
+			    SWITCH(
+			        TRUE(),
+			        ISBLANK(_val), "⚪ — Sin base",
+			        _sentido = "mayor" && _val >= _meta, "🟢 ▲ Verde",
+			        _sentido = "mayor" && _val >= _umbral, "🟡 ◆ Amarillo",
+			        _sentido = "menor" && _val <= _meta, "🟢 ▲ Verde",
+			        _sentido = "menor" && _val <= _umbral, "🟡 ◆ Amarillo",
+			        "🔴 ▼ Rojo"
+			    )
+		displayFolder: 07. Semáforos y Ranking
+		lineageTag: 576ed737-6ec3-5a85-8841-c29a4f679bed
+
+	/// Semáforo dinámico leído de metas_bsc (indicador_id = 10) para [Horas Capacitación por Empleado].
+	measure 'Estado BSC Horas Capacitación' =
+			VAR _val = [Horas Capacitación por Empleado]
+			VAR _meta = LOOKUPVALUE(metas_bsc[meta], metas_bsc[indicador_id], 10)
+			VAR _umbral = LOOKUPVALUE(metas_bsc[umbral_alerta], metas_bsc[indicador_id], 10)
+			VAR _sentido = LOOKUPVALUE(metas_bsc[sentido], metas_bsc[indicador_id], 10)
+			RETURN
+			    SWITCH(
+			        TRUE(),
+			        ISBLANK(_val), "⚪ — Sin base",
+			        _sentido = "mayor" && _val >= _meta, "🟢 ▲ Verde",
+			        _sentido = "mayor" && _val >= _umbral, "🟡 ◆ Amarillo",
+			        _sentido = "menor" && _val <= _meta, "🟢 ▲ Verde",
+			        _sentido = "menor" && _val <= _umbral, "🟡 ◆ Amarillo",
+			        "🔴 ▼ Rojo"
+			    )
+		displayFolder: 07. Semáforos y Ranking
+		lineageTag: 7f8bbebd-d15a-597a-a2dd-bc6c4c7648c9
+
+	/// Ranking de tiendas ordenado de mayor a menor por cumplimiento del presupuesto.
+	measure 'Ranking Tiendas Cumplimiento' = IF(HASONEVALUE(dim_tienda[nombre_tienda]), RANKX(ALLSELECTED(dim_tienda), [Cumplimiento Presupuesto %], , DESC, DENSE))
+		formatString: #,0
+		displayFolder: 07. Semáforos y Ranking
+		lineageTag: b7b1bd54-314e-5b18-9109-9659b5013d65
+
+	/// Presupuesto anual completo de 2026 (ene-dic) respetando filtros de tienda y categoría.
+	measure 'Presupuesto Anual 2026' = CALCULATE([Presupuesto], REMOVEFILTERS(dim_fecha), dim_fecha[anio] = 2026)
+		formatString: "Q"#,0.00;-"Q"#,0.00;"Q"0.00
+		displayFolder: 04. Proyección de Cierre
+		lineageTag: 33cefc16-5f20-5652-a5d8-79759eb55bee
+
+	/// Ventas netas anuales cerradas de 2025 para comparación contra el cierre proyectado 2026.
+	measure 'Ventas 2025' = CALCULATE([Ventas Netas], REMOVEFILTERS(dim_fecha), dim_fecha[anio] = 2025)
+		formatString: "Q"#,0.00;-"Q"#,0.00;"Q"0.00
+		displayFolder: 04. Proyección de Cierre
+		lineageTag: 7d970c68-f895-5500-8f54-e72b3b54d5ca
+
+	/// Valor numérico dinámico de cada indicador del Balanced Scorecard según metas_bsc[indicador_id].
+	measure 'Valor Numérico BSC' =
+			SWITCH(
+			    SELECTEDVALUE(metas_bsc[indicador_id]),
+			    1, [Variación % vs Año Anterior],
+			    2, [Margen %],
+			    3, [Cumplimiento Presupuesto %],
+			    4, [Ticket Promedio],
+			    5, [Ventas a Clientes Identificados %],
+			    6, [Ventas a Clientes Premium %],
+			    7, [Tasa de Devoluciones],
+			    8, [Descuento sobre Venta Bruta],
+			    9, [Empleados Capacitados Trimestre %],
+			    10, [Horas Capacitación por Empleado]
+			)
+		formatString: 0.00
+		displayFolder: 07. Semáforos y Ranking
+		lineageTag: 11f26fd4-6c7c-5d6b-901c-582e8f45a979
+
+	/// Valor real formateado según la unidad del indicador en metas_bsc (%, Q o horas).
+	measure 'Valor Real BSC' =
+			VAR _id = SELECTEDVALUE(metas_bsc[indicador_id])
+			VAR _val = [Valor Numérico BSC]
+			RETURN
+			    IF(
+			        ISBLANK(_id) || ISBLANK(_val),
+			        BLANK(),
+			        SWITCH(
+			            TRUE(),
+			            _id = 4, FORMAT(_val, """Q ""#,0.00", "es-GT"),
+			            _id = 10, FORMAT(_val, "0.00", "es-GT") & " h",
+			            FORMAT(_val, "0.00%", "es-GT")
+			        )
+			    )
+		displayFolder: 07. Semáforos y Ranking
+		lineageTag: 743f01cb-1e30-5c2b-9fbc-cad24810684d
+
+	/// Meta oficial leída dinámicamente desde metas_bsc[meta] y metas_bsc[sentido] sin valores fijos.
+	measure 'Meta BSC' =
+			VAR _id = SELECTEDVALUE(metas_bsc[indicador_id])
+			VAR _meta = SELECTEDVALUE(metas_bsc[meta])
+			VAR _sentido = SELECTEDVALUE(metas_bsc[sentido])
+			VAR _pref = IF(_sentido = "menor", "≤ ", "≥ ")
+			RETURN
+			    IF(
+			        ISBLANK(_id) || ISBLANK(_meta),
+			        BLANK(),
+			        _pref & SWITCH(
+			            TRUE(),
+			            _id = 4, FORMAT(_meta, """Q ""#,0.00", "es-GT"),
+			            _id = 10, FORMAT(_meta, "0.00", "es-GT") & " h",
+			            FORMAT(_meta, "0.00%", "es-GT")
+			        )
+			    )
+		displayFolder: 07. Semáforos y Ranking
+		lineageTag: e0602492-ee01-5096-9ca3-863df514c31b
+
+	/// Semáforo dinámico con ícono y forma para la tabla consolidada del Balanced Scorecard.
+	measure 'Estado BSC' =
+			SWITCH(
+			    SELECTEDVALUE(metas_bsc[indicador_id]),
+			    1, [Estado BSC YoY],
+			    2, [Estado BSC Margen],
+			    3, [Estado BSC Cumplimiento],
+			    4, [Estado BSC Ticket Promedio],
+			    5, [Estado BSC Clientes Identificados],
+			    6, [Estado BSC Clientes Premium],
+			    7, [Estado BSC Devoluciones],
+			    8, [Estado BSC Descuento],
+			    9, [Estado BSC Empleados Capacitados],
+			    10, [Estado BSC Horas Capacitación]
+			)
+		displayFolder: 07. Semáforos y Ranking
+		lineageTag: a25a7568-d6bc-5ea1-921c-7004fba42735
+
+	/// Título dinámico para la página oculta de drill-through Detalle de tienda.
+	measure 'Título Detalle Tienda' =
+			VAR _t = SELECTEDVALUE(dim_tienda[nombre_tienda], "Todas las tiendas")
+			VAR _r = SELECTEDVALUE(dim_tienda[region], "")
+			RETURN "Detalle operativo de tienda: " & _t & IF(_r <> "", " — Región " & _r, "")
+		displayFolder: 07. Semáforos y Ranking
+		lineageTag: ec2a972d-9a3c-5557-9663-00d7ec410492
+
+	column Columna1
+		dataType: string
+		isHidden
+		lineageTag: 3fc5f338-d767-5eaf-9e01-667da52e96c4
+		summarizeBy: none
+		sourceColumn: Columna1
+
+	partition _Medidas = m
+		mode: import
+		source =
+				let
+				    Origen = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Columna1 = _t])
+				in
+				    Origen
+

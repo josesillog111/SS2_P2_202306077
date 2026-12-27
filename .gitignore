@@ -10,6 +10,7 @@ datos/
 
 # Temporales de Power BI y sistema
 *.pbit
+**/.pbi/
 .DS_Store
 Thumbs.db
 __pycache__/

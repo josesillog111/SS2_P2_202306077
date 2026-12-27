@@ -1,0 +1,178 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 1105,
+            "y": 20
+          },
+          "nodeIndex": "_Medidas",
+          "nodeLineageTag": "97f685d6-768c-5dfd-ae54-a66f005bce31",
+          "size": {
+            "height": 260,
+            "width": 220
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 850,
+            "y": 340
+          },
+          "nodeIndex": "capacitacion",
+          "nodeLineageTag": "8450e7a0-06c5-51f1-90b7-d387222001ca",
+          "size": {
+            "height": 210,
+            "width": 220
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 20,
+            "y": 20
+          },
+          "nodeIndex": "dim_categoria",
+          "nodeLineageTag": "71c351bc-e4e4-5581-96f5-7bfd96028dca",
+          "size": {
+            "height": 160,
+            "width": 220
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 555,
+            "y": 20
+          },
+          "nodeIndex": "dim_cliente",
+          "nodeLineageTag": "ddd17690-2430-5941-9f40-6086faab9eb7",
+          "size": {
+            "height": 260,
+            "width": 225
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1105,
+            "y": 620
+          },
+          "nodeIndex": "dim_cliente_actual",
+          "nodeLineageTag": "2ed82c05-b5e4-5aca-abc4-cbd1f45d0911",
+          "size": {
+            "height": 155,
+            "width": 220
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 825,
+            "y": 20
+          },
+          "nodeIndex": "dim_empleado",
+          "nodeLineageTag": "5da850f4-db78-5e52-85e7-ca6f6c767d39",
+          "size": {
+            "height": 230,
+            "width": 220
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 680,
+            "y": 640
+          },
+          "nodeIndex": "dim_fecha",
+          "nodeLineageTag": "821c2243-254b-546b-b754-df41d784c927",
+          "size": {
+            "height": 255,
+            "width": 225
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 285,
+            "y": 20
+          },
+          "nodeIndex": "dim_producto",
+          "nodeLineageTag": "4dcfe4a5-49cd-5f9f-9491-fbd82f570d06",
+          "size": {
+            "height": 260,
+            "width": 220
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 310,
+            "y": 640
+          },
+          "nodeIndex": "dim_tienda",
+          "nodeLineageTag": "cfe68611-8a77-52e2-97b2-e76d62587450",
+          "size": {
+            "height": 245,
+            "width": 225
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 130,
+            "y": 330
+          },
+          "nodeIndex": "fact_presupuesto",
+          "nodeLineageTag": "7fd81806-62fe-5214-a570-f22e3e96b67e",
+          "size": {
+            "height": 230,
+            "width": 230
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 550,
+            "y": 325
+          },
+          "nodeIndex": "fact_ventas",
+          "nodeLineageTag": "00d82793-8e8a-55dd-b1c7-c441b35da538",
+          "size": {
+            "height": 275,
+            "width": 235
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1105,
+            "y": 325
+          },
+          "nodeIndex": "metas_bsc",
+          "nodeLineageTag": "e0fff7be-6f89-5150-b681-3e82cfd009d9",
+          "size": {
+            "height": 240,
+            "width": 220
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "Todas las tablas",
+      "zoomValue": 85,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "Todas las tablas",
+  "defaultDiagram": "Todas las tablas"
+}

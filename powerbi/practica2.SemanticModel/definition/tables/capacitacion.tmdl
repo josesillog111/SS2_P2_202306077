@@ -1,0 +1,52 @@
+/// Cursos y horas de capacitación por empleado.
+table capacitacion
+	lineageTag: 8450e7a0-06c5-51f1-90b7-d387222001ca
+
+	column capacitacion_sk
+		dataType: int64
+		isHidden
+		lineageTag: 1129ee7b-cf2d-5057-9528-68813bb42551
+		summarizeBy: none
+		sourceColumn: capacitacion_sk
+
+	column empleado_sk
+		dataType: int64
+		isHidden
+		lineageTag: b70f7759-7874-591a-9e53-a1934be53560
+		summarizeBy: none
+		sourceColumn: empleado_sk
+
+	column fecha_sk
+		dataType: int64
+		isHidden
+		lineageTag: 5eff849a-87e1-553b-862c-3043f12cecf9
+		summarizeBy: none
+		sourceColumn: fecha_sk
+
+	column curso
+		dataType: string
+		lineageTag: b074d9f1-f9a7-582f-a533-e195808e497f
+		summarizeBy: none
+		sourceColumn: curso
+
+	column horas
+		dataType: double
+		isHidden
+		formatString: 0.00
+		lineageTag: 1fe6d7eb-db36-56a6-80d3-98500636d202
+		summarizeBy: sum
+		sourceColumn: horas
+
+		annotation SummarizationSetBy = Automatic
+
+	partition capacitacion = m
+		mode: import
+		source =
+				let
+				    Origen = Databricks.Catalogs(Servidor, RutaWarehouse, [Catalog = null, Database = null, EnableAutomaticProxyDiscovery = null]),
+				    Catalogo = Origen{[Name = "workspace", Kind = "Database"]}[Data],
+				    Esquema = Catalogo{[Name = "practica2", Kind = "Schema"]}[Data],
+				    Tabla = Esquema{[Name = "capacitacion", Kind = "Table"]}[Data]
+				in
+				    Tabla
+

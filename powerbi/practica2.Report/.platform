@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "practica2"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "67db59be-eb78-4c2c-b7e4-464a2f36e2fe"
+  }
+}
