@@ -1,0 +1,15 @@
+# Datos del kit (no se suben al repositorio)
+*.csv
+*.zip
+datos/
+
+# Credenciales y entorno local
+.env
+*.env
+.databrickscfg
+
+# Temporales de Power BI y sistema
+*.pbit
+.DS_Store
+Thumbs.db
+__pycache__/

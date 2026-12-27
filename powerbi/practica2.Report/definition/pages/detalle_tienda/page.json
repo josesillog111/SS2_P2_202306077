@@ -1,0 +1,29 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.0.0/schema.json",
+  "name": "detalle_tienda",
+  "displayName": "Detalle de tienda",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280,
+  "visibility": "HiddenInViewMode",
+  "pageBinding": {
+    "name": "495955a8-2b72-5128-a367-28846734f999",
+    "type": "Drillthrough",
+    "parameters": [
+      {
+        "name": "p_tienda",
+        "boundFilter": "f_tienda",
+        "fieldExpr": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "dim_tienda"
+              }
+            },
+            "Property": "nombre_tienda"
+          }
+        }
+      }
+    ]
+  }
+}
